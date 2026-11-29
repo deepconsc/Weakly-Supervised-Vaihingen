@@ -27,24 +27,24 @@ val_data_loader = torch.utils.data.DataLoader(dataset=valdata,
 acc, f1, mcc, binary = 0, 0, 0, 0
 iou_stats = torch.zeros(5)
 
-for i, (input, target) in tqdm(enumerate(val_data_loader)):
-    
+with torch.no_grad():
+    for input, target in tqdm(val_data_loader):
         pred, d1, d2, d3, d4, d5, d6 = model(input.to(device))
-        out = metrics(pred.detach().cpu().int().squeeze(0), target.int().squeeze(0))
+        out = metrics((pred.detach().cpu() >= 0.5).int().squeeze(0), target.int().squeeze(0))
         acc += out[0]
         f1 += out[1]
         binary += out[2]
         iou_stats += out[3]
 
-
+num_samples = max(len(val_data_loader), 1)
 print(f'Metrics calculation has been finished.')
-print(f'Mean IoU: {torch.mean(iou_stats/i)*100:.2f}')
-print(f'Accuracy: {acc/i*100:.2f}')
-print(f'F1: {f1/i:.2f}')
-print(f'MCC: {mcc/i:.2f}')
-print(f'Binary ACC: {binary/i:.2f}')
+print(f'Mean IoU: {torch.mean(iou_stats/num_samples)*100:.2f}')
+print(f'Accuracy: {acc/num_samples*100:.2f}')
+print(f'F1: {f1/num_samples:.2f}')
+print(f'MCC: {mcc/num_samples:.2f}')
+print(f'Binary ACC: {binary/num_samples:.2f}')
 
 print(f'Classwise IoU: ')
 for x in range(5):
-    print(f'{x} - {iou_stats[x]/i*100:.2f}')
+    print(f'{x} - {iou_stats[x]/num_samples*100:.2f}')
 

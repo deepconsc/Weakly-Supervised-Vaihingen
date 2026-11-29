@@ -157,19 +157,20 @@ for epoch in range(params.num_epochs):
                 }, f'model_epoch_{epoch}.pth')
         G.eval()
         iou_stats = torch.zeros(5)
-        for i, (input, target) in enumerate(test_data_loader):
-            
+        with torch.no_grad():
+            for input, target in test_data_loader:
                 pred, d1, d2, d3, d4, d5, d6 = G(input.cuda(), classify=False)
-                pred = pred.detach().cpu().int()
+                pred = (pred.detach().cpu() >= 0.5).int()
                 target = target.int()
                 for x in range(pred.shape[0]):
-                    calculated_iou = jaccard(pred[x],target[x])
+                    calculated_iou = jaccard(pred[x], target[x])
                     iou_stats += calculated_iou/pred.shape[0]
 
-        print(f'Mean IoU: {torch.mean(iou_stats/i)*100:.2f}')
+        num_batches = max(len(test_data_loader), 1)
+        print(f'Mean IoU: {torch.mean(iou_stats/num_batches)*100:.2f}')
         print(f'Classwise IoU: ')
         for x in range(5):
-            print(f'{x} - {iou_stats[x]/i*100:.2f}')
+            print(f'{x} - {iou_stats[x]/num_batches*100:.2f}')
         G.train()
     # avg loss values for plot
     D_avg_losses.append(D_avg_loss)

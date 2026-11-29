@@ -1,5 +1,5 @@
 import torch 
-from sklearn.metrics import jaccard_similarity_score as jsc
+from sklearn.metrics import jaccard_score as jsc
 import sklearn
 import numpy as np 
 from math import sqrt
@@ -8,7 +8,7 @@ def jaccard(pred, target):
     jac_classwise = []
 
     for x in range(pred.shape[0]):
-        jac_classwise.append(jsc(pred[x].reshape(-1), target[x].reshape(-1)))
+        jac_classwise.append(jsc(target[x].reshape(-1), pred[x].reshape(-1), zero_division=1))
     return torch.tensor(jac_classwise)
 
 
@@ -33,9 +33,9 @@ def metrics(pred, target):
             f1 += 0
             acc += 0
         if cls_distr != 0 and cls_distr != 1:
-            tn, fp, fn, tp = sklearn.metrics.confusion_matrix(pred[x].reshape(-1), target[x].reshape(-1)).ravel()   
+            tn, fp, fn, tp = sklearn.metrics.confusion_matrix(target[x].reshape(-1), pred[x].reshape(-1), labels=[0, 1]).ravel()
             acc += (tp+tn)/(tp+tn+fp+fn)
-            f1 += (2*(tp))/(2*(tp+fp+fn))
+            f1 += (2*tp)/(2*tp+fp+fn)
     
     return acc/pred.shape[0], f1/pred.shape[0], binary_acc(pred, target), jaccard(pred, target)
 

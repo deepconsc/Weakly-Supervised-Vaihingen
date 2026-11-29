@@ -4,4 +4,4 @@ opencv-python
 matplotlib
 numpy 
 fastapi
-sklearn
+scikit-learn
